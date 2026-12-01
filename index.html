@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ Air Doodle – Kawaii Hand Drawing</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       START OVERLAY
+  ============================================================ -->
+  <div id="startOverlay">
+    <div class="overlay-card">
+      <div class="overlay-title">
+        <span class="title-emoji">✨</span>
+        Air Doodle
+        <span class="title-emoji">🌸</span>
+      </div>
+      <p class="overlay-subtitle">Draw in the air with your finger~</p>
+
+      <div class="gesture-hints">
+        <div class="hint-item">
+          <span class="hint-icon">☝️</span>
+          <span>Point <strong>only your index finger</strong> (curl other fingers) to <strong>draw</strong></span>
+        </div>
+        <div class="hint-item">
+          <span class="hint-icon">🖐️</span>
+          <span><strong>Open your hand</strong> or make a <strong>fist ✊</strong> to bring it to life!</span>
+        </div>
+        <div class="hint-item">
+          <span class="hint-icon">🎨</span>
+          <span>Switch between <strong>1-Hand</strong> or <strong>2-Hands</strong> drawing anytime</span>
+        </div>
+      </div>
+
+      <div class="hand-mode-picker" role="group" aria-label="Hand tracking mode">
+        <button type="button" class="mode-pill active" id="startOneHandBtn">☝️ 1 Hand</button>
+        <button type="button" class="mode-pill" id="startTwoHandBtn">🙌 2 Hands</button>
+      </div>
+
+      <button id="startBtn" class="kawaii-btn primary-btn">
+        <span>🎥 Start Camera &amp; Play</span>
+      </button>
+
+      <div id="cameraError" class="error-box hidden">
+        <span>😿 Camera access was denied.</span>
+        <small>Please allow camera permission and reload the page.</small>
+      </div>
+    </div>
+
+    <!-- floating deco -->
+    <div class="deco-star" style="top:8%;left:10%">⭐</div>
+    <div class="deco-star" style="top:15%;right:12%">🌸</div>
+    <div class="deco-star" style="bottom:12%;left:8%">💫</div>
+    <div class="deco-star" style="bottom:18%;right:9%">🌷</div>
+    <div class="deco-star" style="top:50%;left:4%">✨</div>
+    <div class="deco-star" style="top:40%;right:5%">🩷</div>
+  </div>
+
+  <!-- ============================================================
+       MAIN GAME AREA
+  ============================================================ -->
+  <div id="gameArea" class="hidden">
+
+    <!-- Webcam feed -->
+    <video id="webcam" autoplay muted playsinline></video>
+
+    <!-- Drawing canvas (trails) -->
+    <canvas id="trailCanvas"></canvas>
+
+    <!-- Sticker layer (spawned objects) -->
+    <canvas id="stickerCanvas"></canvas>
+
+    <!-- Vignette frame -->
+    <div class="vignette"></div>
+
+    <!-- Fingertip cursors (Hand 1 & optional Hand 2) -->
+    <div id="fingerCursor">
+      <div class="cursor-ring"></div>
+      <div class="cursor-dot"></div>
+    </div>
+    <div id="fingerCursor2" class="cursor-second">
+      <div class="cursor-ring"></div>
+      <div class="cursor-dot"></div>
+    </div>
+
+    <!-- ======================================================
+         TOOLBAR (left edge)
+    ====================================================== -->
+    <div id="toolbar">
+      <div class="toolbar-section">
+        <span class="toolbar-label">Color</span>
+        <div class="color-swatches" id="colorSwatches"></div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-section">
+        <span class="toolbar-label">Brush</span>
+        <button class="tool-btn" id="rainbowBtn" title="Rainbow mode">🌈</button>
+        <button class="tool-btn" id="glitterBtn" title="Glitter mode">✨</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-section">
+        <span class="toolbar-label">Hands</span>
+        <button class="tool-btn mode-toggle-btn" id="handsModeBtn" title="Switch 1-Hand / 2-Hands index drawing">1☝️</button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="toolbar-section">
+        <span class="toolbar-label">Actions</span>
+        <button class="tool-btn" id="undoBtn" title="Delete last drawing">↩️</button>
+        <button class="tool-btn" id="deleteBtn" title="Delete mode (click a drawing to remove)">🧹</button>
+        <button class="tool-btn danger-btn" id="clearBtn" title="Clear all drawings">💥</button>
+        <button class="tool-btn" id="snapBtn" title="Snapshot">📷</button>
+        <button class="tool-btn" id="muteBtn" title="Mute sounds">🔊</button>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         INSTRUCTIONS BUTTON (top-right)
+    ====================================================== -->
+    <button id="helpBtn" title="How to play" aria-label="How to play">
+      <span class="help-icon">?</span>
+    </button>
+
+    <!-- Instructions popover -->
+    <div id="helpPopover" class="hidden">
+      <button id="helpClose" aria-label="Close instructions">×</button>
+      <div class="help-title">✨ How to Play</div>
+      <div class="help-list">
+        <div class="help-row">
+          <span class="help-emoji">☝️</span>
+          <div>
+            <strong>Draw</strong>
+            <p>Point only your index finger (keep other fingers curled) and move it in the air.</p>
+          </div>
+        </div>
+        <div class="help-row">
+          <span class="help-emoji">🖐️</span>
+          <div>
+            <strong>Bring to Life</strong>
+            <p>Open your hand or make a fist to make your drawing zoom up beside you!</p>
+          </div>
+        </div>
+        <div class="help-row">
+          <span class="help-emoji">🎨</span>
+          <div>
+            <strong>Customize / Clear</strong>
+            <p>Use the pastel toolbar to switch colors, toggle 1-Hand / 2-Hands mode, delete a drawing, or clear the screen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status badge -->
+    <div id="statusBadge"></div>
+
+    <!-- Snapshot flash -->
+    <div id="snapFlash" class="hidden"></div>
+
+    <!-- Poof animation container -->
+    <div id="poofContainer"></div>
+
+  </div>
+
+  <!-- MediaPipe CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_bundle.js" crossorigin="anonymous"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
